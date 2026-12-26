@@ -4,6 +4,9 @@ Hub contains one Cargo package (`agentd-hub`), with an embedded roster page
 and a release packaging script. There are no separate frontend or library
 subprojects. The adapter runs the existing suites through Cargo and also
 builds, packages twice, verifies, extracts and invokes the release binary.
+The same acceptance journey then runs against that extracted binary using
+`AGENTD_HUB_TEST_BINARY`, covering its loopback roster, snapshot and SSE
+responses, controlled read-only SSH, shutdown and restart.
 
 | Surface | Journey and evidence |
 | --- | --- |

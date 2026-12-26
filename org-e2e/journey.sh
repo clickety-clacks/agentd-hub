@@ -27,4 +27,7 @@ mkdir target/installed
 tar -xzf target/package-a/*.tar.gz -C target/installed
 target/installed/*/agentd-hub --help
 target/installed/*/agentd-hub --version
+installed=("$PWD"/target/installed/*/agentd-hub)
+printf 'Packaged acceptance binary=%s\n' "${installed[0]}"
+AGENTD_HUB_TEST_BINARY="${installed[0]}" cargo test --locked --test acceptance
 echo AGENTD_HUB_E2E_OK

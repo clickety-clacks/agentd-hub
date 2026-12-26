@@ -10,6 +10,13 @@ use std::time::{Duration, Instant};
 const PRIVATE_SENTINEL: &str = "private-env-sentinel-9f411a";
 const STDERR_SENTINEL: &str = "private-ssh-stderr-sentinel-81cb7e";
 
+// The shared journey reuses these assertions against the extracted release.
+fn hub_binary() -> PathBuf {
+    std::env::var_os("AGENTD_HUB_TEST_BINARY")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_agentd-hub")))
+}
+
 struct RunningHub {
     child: Child,
     address: String,
@@ -55,7 +62,7 @@ fn spawn_hub(root: &Path) -> (Child, String) {
     let path = std::env::var_os("PATH").unwrap_or_default();
     let mut paths = vec![root.join("bin")];
     paths.extend(std::env::split_paths(&path));
-    let child = Command::new(env!("CARGO_BIN_EXE_agentd-hub"))
+    let child = Command::new(hub_binary())
         .args([
             "--listen",
             &address,
@@ -387,7 +394,7 @@ fn non_loopback_listener_is_rejected_before_discovery_or_ssh() {
     let path = std::env::var_os("PATH").unwrap_or_default();
     let mut paths = vec![fixture.path().join("bin")];
     paths.extend(std::env::split_paths(&path));
-    let output = Command::new(env!("CARGO_BIN_EXE_agentd-hub"))
+    let output = Command::new(hub_binary())
         .args(["--listen", "0.0.0.0:8787"])
         .env("PATH", std::env::join_paths(paths).unwrap())
         .output()
