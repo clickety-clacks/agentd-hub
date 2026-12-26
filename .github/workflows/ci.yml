@@ -20,11 +20,21 @@ jobs:
           brew install coreutils gnu-tar
           echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gnu-tar)/libexec/gnubin" >> "$GITHUB_PATH"
-      - name: Toolchain versions
-        run: rustc --version && cargo --version
-      - name: Format
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
-      - name: Tests
-        run: cargo test --locked --all-targets
+      - name: Prepare exact-revision E2E payload
+        run: org-e2e/prepare "$RUNNER_TEMP/hub-e2e"
+      - name: Hub journeys and existing gates
+        shell: bash
+        run: |
+          set -o pipefail
+          export ORG_E2E_WORK="$RUNNER_TEMP/hub-e2e/work"
+          export ORG_E2E_INPUTS="$RUNNER_TEMP/hub-e2e/org-e2e/inputs"
+          export ORG_E2E_PLATFORM="${RUNNER_OS,,}"
+          bash "$RUNNER_TEMP/hub-e2e/org-e2e/journey.sh" 2>&1 | tee "$RUNNER_TEMP/hub-e2e/journey.log"
+      - name: Retain revision, payload and journey evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hub-e2e-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/hub-e2e/org-e2e/
+            ${{ runner.temp }}/hub-e2e/journey.log

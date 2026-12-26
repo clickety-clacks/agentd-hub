@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+destination=${1:?usage: org-e2e/prepare DESTINATION [REVISION]}
+revision=$(git -C "$root" rev-parse "${2:-HEAD}^{commit}")
+mkdir -p "$destination/org-e2e/inputs"
+git -C "$root" archive "$revision" | gzip -n > "$destination/org-e2e/inputs/source.tar.gz"
+git -C "$root" show "$revision:org-e2e/journey.sh" > "$destination/org-e2e/journey.sh"
+printf '%s\n' "$revision" > "$destination/org-e2e/inputs/revision"
+git -C "$root" show -s --format=%ct "$revision" > "$destination/org-e2e/inputs/source-date-epoch"
+printf 'Prepared agentd-hub revision=%s\n' "$revision"

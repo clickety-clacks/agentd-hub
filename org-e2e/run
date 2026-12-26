@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${ORG_E2E_RUNNER:?Set ORG_E2E_RUNNER to the Ops shared org-e2e executable}"
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+"$root/org-e2e/prepare" "$stage" "${ORG_E2E_REVISION:-HEAD}"
+python3 "$ORG_E2E_RUNNER" run "$stage" "$@"

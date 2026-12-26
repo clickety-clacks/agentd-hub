@@ -124,6 +124,10 @@ cargo build --release --locked
 cargo test --locked --all-targets
 ```
 
+The [shared E2E adapter](org-e2e/README.md) runs these checks and the existing
+product journeys in CI and on an Ops disposable runner, retaining exact-revision
+evidence for collection, HTTP/SSE, the embedded roster and release packaging.
+
 ## Releasing
 
 Releases are cut by CI, never by hand-uploading assets.
