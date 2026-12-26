@@ -23,10 +23,12 @@ credentials or source machines and changes no production defaults.
 Set `ORG_E2E_RUNNER` to the Ops shared `org-e2e` executable, then run:
 
 ```sh
-org-e2e/run linux
+sh org-e2e/run linux
 ```
 
-The wrapper prepares a committed source archive and passes it to the shared
+During runner setup the wrapper calls the shared runner's idempotent
+`init` for this subproject, preserving its existing journey and entry point.
+It then prepares a committed source archive and passes it to the shared
 runner. Set `ORG_E2E_REVISION` to test another commit. Uncommitted changes are
 not included. `org-e2e/prepare DESTINATION [REVISION]` produces the same payload
 for automation: `org-e2e/journey.sh`, `inputs/source.tar.gz`, `inputs/revision`
