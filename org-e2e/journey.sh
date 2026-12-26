@@ -9,13 +9,32 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_BUILD_JOBS=2
 mkdir -p "$ORG_E2E_WORK/source"
 tar -xzf "$ORG_E2E_INPUTS/source.tar.gz" -C "$ORG_E2E_WORK/source"
+if [[ -f "$ORG_E2E_INPUTS/vendor.tar.gz" ]]; then
+  tar -xzf "$ORG_E2E_INPUTS/vendor.tar.gz" -C "$ORG_E2E_WORK"
+  mkdir -p "$ORG_E2E_WORK/source/.cargo"
+  cat > "$ORG_E2E_WORK/source/.cargo/config.toml" <<CONFIG
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "$ORG_E2E_WORK/vendor"
+
+[net]
+offline = true
+CONFIG
+  echo 'Using prepared offline crate sources'
+fi
 cd "$ORG_E2E_WORK/source"
 printf 'agentd-hub revision=%s platform=%s\n' "$(cat "$ORG_E2E_INPUTS/revision")" "${ORG_E2E_PLATFORM:-unknown}"
 trap 'result=$?; printf "agentd-hub journey exit=%s\n" "$result"' EXIT
 rustc --version
 cargo --version
 cargo fmt --all -- --check
-cargo clippy --locked --all-targets --all-features -- -D warnings
+if cargo clippy --version >/dev/null 2>&1; then
+  cargo clippy --locked --all-targets --all-features -- -D warnings
+else
+  echo 'Clippy is not installed in this environment; lint check skipped (CI runs it)'
+fi
 cargo test --locked --all-targets
 cargo build --release --locked
 epoch=$(cat "$ORG_E2E_INPUTS/source-date-epoch")
