@@ -8,4 +8,9 @@ git -C "$root" archive "$revision" | gzip -n > "$destination/org-e2e/inputs/sour
 git -C "$root" show "$revision:org-e2e/journey.sh" > "$destination/org-e2e/journey.sh"
 printf '%s\n' "$revision" > "$destination/org-e2e/inputs/revision"
 git -C "$root" show -s --format=%ct "$revision" > "$destination/org-e2e/inputs/source-date-epoch"
+deps=$(mktemp -d)
+trap 'rm -rf "$deps"' EXIT
+git -C "$root" show "$revision:Cargo.lock" > "$deps/Cargo.lock"
+python3 "$root/org-e2e/vendor.py" "$deps/Cargo.lock" "$deps/vendor"
+tar -C "$deps" -cf - vendor | gzip -n > "$destination/org-e2e/inputs/vendor.tar.gz"
 printf 'Prepared agentd-hub revision=%s\n' "$revision"

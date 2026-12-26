@@ -32,8 +32,12 @@ During runner setup the wrapper calls the shared runner's idempotent
 It then prepares a committed source archive and passes it to the shared
 runner. Set `ORG_E2E_REVISION` to test another commit. Uncommitted changes are
 not included. `org-e2e/prepare DESTINATION [REVISION]` produces the same payload
-for automation: `org-e2e/journey.sh`, `inputs/source.tar.gz`, `inputs/revision`
-and `inputs/source-date-epoch`. The journey prints the tested commit, toolchain,
+for automation: `org-e2e/journey.sh`, `inputs/source.tar.gz`, `inputs/revision`,
+`inputs/source-date-epoch` and `inputs/vendor.tar.gz`. `prepare` downloads every
+crate pinned in that revision's `Cargo.lock` from crates.io, checks it against
+the lockfile checksum (`org-e2e/vendor.py`) and packs it as an offline Cargo
+source. The journey builds offline from those sources, so the guest needs no
+network access. The journey prints the tested commit, toolchain,
 native test results and exit code; success ends with `AGENTD_HUB_E2E_OK`.
 
 Ops owns allocation, isolation, reset and cleanup under its `RUNNERS.md`
@@ -41,8 +45,11 @@ contract. The Linux runner supplies a fresh disposable guest and work directory,
 passes `ORG_E2E_WORK` and `ORG_E2E_INPUTS`, retains stdout/stderr in its evidence,
 and destroys guest state afterward. The wrapper removes its own local staging
 directory. Hub supplies no VM, pool, scheduling or parallel runner machinery.
-Rust 1.97+, rustfmt, Clippy, Bash, GNU tar/coreutils and dependency download
-access are required. All fixture listeners stay on guest loopback.
+Preparing the payload requires Git, Python 3 and HTTPS access to crates.io. The
+journey requires Rust 1.97+, rustfmt, Bash and GNU tar/coreutils. It runs Clippy
+when it is installed. The standard shared Linux guest ships a minimal Rust
+profile without Clippy, so there the journey logs that the lint check was
+skipped. The Linux and macOS CI jobs have Clippy and run it. All fixture listeners stay on guest loopback.
 
 Every pull request and main push automatically prepares the exact checked-out
 revision on the existing Linux/macOS CI matrix and executes this journey in
