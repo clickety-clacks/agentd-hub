@@ -20,7 +20,8 @@ credentials or source machines and changes no production defaults.
 
 ## Run through the shared harness
 
-Set `ORG_E2E_RUNNER` to the Ops shared `org-e2e` executable, then run:
+Install the Ops shared `org-e2e` executable on `PATH`, or set
+`ORG_E2E_RUNNER` to its path (which takes precedence), then run:
 
 ```sh
 sh org-e2e/run linux
