@@ -28,7 +28,7 @@ jobs:
           set -o pipefail
           export ORG_E2E_WORK="$RUNNER_TEMP/hub-e2e/work"
           export ORG_E2E_INPUTS="$RUNNER_TEMP/hub-e2e/org-e2e/inputs"
-          export ORG_E2E_PLATFORM="${RUNNER_OS,,}"
+          export ORG_E2E_PLATFORM="$(printf '%s' "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')"
           bash "$RUNNER_TEMP/hub-e2e/org-e2e/journey.sh" 2>&1 | tee "$RUNNER_TEMP/hub-e2e/journey.log"
       - name: Retain revision, payload and journey evidence
         if: always()
